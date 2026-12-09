@@ -98,6 +98,25 @@
       border-color: var(--bubble-out);
     }
 
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pw-wrap input { padding-right: 42px; }
+
+    .pw-eye {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px;
+    }
+
     .btn-primary {
       background: var(--bubble-out);
       color: #fff;
@@ -108,8 +127,6 @@
       font-weight: 600;
       cursor: pointer;
     }
-
-    .btn-primary:hover { opacity: 0.92; }
 
     .btn-secondary {
       background: var(--input-bg);
@@ -133,24 +150,10 @@
       cursor: pointer;
     }
 
-    .auth-toggle {
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-muted);
-    }
+    .auth-toggle { text-align: center; font-size: 13px; color: var(--text-muted); }
+    .auth-toggle span { color: var(--bubble-out); cursor: pointer; font-weight: 600; }
+    .error-msg { color: #ff3b30; font-size: 13px; text-align: center; min-height: 18px; }
 
-    .auth-toggle span {
-      color: var(--bubble-out);
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .error-msg {
-      color: #ff3b30;
-      font-size: 13px;
-      text-align: center;
-      min-height: 18px;
-    }
     #app-screen {
       display: none;
       height: 100dvh;
@@ -174,10 +177,7 @@
       justify-content: space-between;
     }
 
-    .sidebar-header h2 {
-      font-size: 20px;
-      font-weight: 700;
-    }
+    .sidebar-header h2 { font-size: 20px; font-weight: 700; }
 
     .icon-btn {
       background: none;
@@ -233,43 +233,14 @@
     }
 
     .room-item:hover { background: var(--hover); }
+    .room-item.active { background: var(--active-room); color: var(--active-room-text); }
 
-    .room-item.active {
-      background: var(--active-room);
-      color: var(--active-room-text);
-    }
+    .room-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .room-item .room-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .room-item .room-code { font-size: 11px; opacity: 0.75; font-family: monospace; }
 
-    .room-info {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .room-item .room-name {
-      font-weight: 600;
-      font-size: 15px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .room-item .room-code {
-      font-size: 11px;
-      opacity: 0.75;
-      font-family: monospace;
-    }
-
-    .reorder-btns {
-      display: flex;
-      gap: 2px;
-      opacity: 0.45;
-    }
-
-    .room-item:hover .reorder-btns,
-    .room-item.active .reorder-btns {
-      opacity: 1;
-    }
+    .reorder-btns { display: flex; gap: 2px; opacity: 0.45; }
+    .room-item:hover .reorder-btns, .room-item.active .reorder-btns { opacity: 1; }
 
     .reorder-btn {
       background: rgba(128, 128, 128, 0.2);
@@ -285,16 +256,30 @@
       justify-content: center;
     }
 
-    .reorder-btn:hover { background: rgba(128, 128, 128, 0.35); }
-
     .sidebar-footer {
-      padding: 12px 16px;
+      padding: 10px 14px;
       border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
+      gap: 8px;
     }
+
+    .account-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .account-btn:hover { background: var(--hover); }
 
     .logout-btn {
       color: #ff3b30;
@@ -304,6 +289,7 @@
       cursor: pointer;
       font-size: 13px;
     }
+
     .chat-main {
       flex: 1;
       display: flex;
@@ -326,29 +312,11 @@
       flex-shrink: 0;
     }
 
-    .chat-header-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .chat-header-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
+    .chat-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .chat-header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     #mobile-back { display: none; }
 
-    .chat-title {
-      font-weight: 700;
-      font-size: 16px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .chat-title { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .header-pill {
       font-size: 12px;
@@ -362,11 +330,7 @@
     }
 
     .header-pill:hover { color: var(--text); }
-
-    .header-pill.danger {
-      color: #ff3b30;
-      border-color: rgba(255, 59, 48, 0.3);
-    }
+    .header-pill.danger { color: #ff3b30; border-color: rgba(255, 59, 48, 0.35); }
 
     .messages-container {
       flex: 1;
@@ -374,24 +338,26 @@
       padding: 16px 20px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 8px;
     }
 
     .msg-row {
       display: flex;
       flex-direction: column;
-      max-width: 72%;
+      max-width: 75%;
     }
 
     .msg-row.outgoing { align-self: flex-end; align-items: flex-end; }
     .msg-row.incoming { align-self: flex-start; align-items: flex-start; }
-    .msg-row.new-sender { margin-top: 10px; }
 
-    .msg-sender {
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 10px 3px;
       font-size: 11px;
       color: var(--text-muted);
-      margin: 0 12px 3px;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .bubble {
@@ -413,12 +379,6 @@
       background: var(--bubble-in);
       color: var(--bubble-in-text);
       border-bottom-left-radius: 5px;
-    }
-
-    .msg-time {
-      font-size: 10px;
-      color: var(--text-muted);
-      margin: 2px 10px 4px;
     }
 
     .chat-input-bar {
@@ -473,20 +433,20 @@
 
     .modal-box {
       width: 100%;
-      max-width: 340px;
+      max-width: 350px;
       background: var(--modal-bg);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 22px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
     }
 
     .modal-box h3 { font-size: 18px; font-weight: 700; text-align: center; }
-    .modal-box p { font-size: 14px; color: var(--text-muted); text-align: center; line-height: 1.4; }
-    .modal-actions { display: flex; gap: 10px; }
+    .modal-box p { font-size: 13px; color: var(--text-muted); text-align: center; line-height: 1.4; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 4px; }
     .modal-actions button { flex: 1; }
 
     #toast {
@@ -525,7 +485,10 @@
       </div>
       <h1 id="auth-title">Messages</h1>
       <input type="text" id="auth-username" placeholder="Username" autocomplete="username" required />
-      <input type="password" id="auth-password" placeholder="Password" autocomplete="current-password" required />
+      <div class="pw-wrap">
+        <input type="password" id="auth-password" placeholder="Password" autocomplete="current-password" required />
+        <button type="button" class="pw-eye" data-target="auth-password" title="Show/Hide Password">👁️</button>
+      </div>
       <div class="error-msg" id="auth-error"></div>
       <button type="submit" class="btn-primary" id="auth-submit">Log In</button>
       <div class="auth-toggle" id="auth-toggle-text">
@@ -546,7 +509,9 @@
       </div>
       <div class="room-list" id="room-list"></div>
       <div class="sidebar-footer">
-        <span id="current-user-label"></span>
+        <button class="account-btn" id="open-account-btn" title="Account Settings">
+          ⚙️ <span id="current-user-label"></span>
+        </button>
         <button class="logout-btn" id="logout-btn">Log Out</button>
       </div>
     </aside>
@@ -575,6 +540,7 @@
     </main>
   </div>
 
+  <!-- GENERIC MODAL -->
   <div class="modal-backdrop" id="modal-backdrop">
     <form class="modal-box" id="modal-form">
       <h3 id="modal-title">Title</h3>
@@ -587,7 +553,27 @@
     </form>
   </div>
 
+  <!-- ACCOUNT MANAGEMENT MODAL -->
+  <div class="modal-backdrop" id="account-backdrop">
+    <form class="modal-box" id="account-form">
+      <h3>Account Settings</h3>
+      <p>Update your username or set a new password.</p>
+      <input type="text" id="acc-username" placeholder="New username" required />
+      <div class="pw-wrap">
+        <input type="password" id="acc-password" placeholder="New password (leave blank to keep)" />
+        <button type="button" class="pw-eye" data-target="acc-password" title="Show/Hide Password">👁️</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="acc-close">Close</button>
+        <button type="submit" class="btn-primary">Save</button>
+      </div>
+      <hr style="border:none; border-top:1px solid var(--border); margin:4px 0;" />
+      <button type="button" class="btn-danger" id="acc-delete-btn">Delete Account</button>
+    </form>
+  </div>
+
   <div id="toast"></div>
+
   <script>
     const savedTheme = localStorage.getItem("theme");
     if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
@@ -600,14 +586,23 @@
       });
     });
 
+    // Show/Hide Password Buttons
+    document.querySelectorAll(".pw-eye").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.target);
+        const isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        btn.textContent = isHidden ? "🙈" : "👁️";
+      });
+    });
+
     let isSignup = false;
     let token = localStorage.getItem("token");
     let username = localStorage.getItem("username");
-    let userId = Number(localStorage.getItem("userId"));
+    let userId = Number(localStorage.getItem("userId")) || 0;
     let rooms = [];
     let currentRoom = null;
     let lastMessageId = 0;
-    let lastRenderedSender = null;
     let isPolling = false;
 
     const authScreen = document.getElementById("auth-screen");
@@ -636,11 +631,9 @@
         titleEl.textContent = title;
         descEl.textContent = desc;
         descEl.style.display = desc ? "block" : "none";
-
         inputEl.value = "";
         inputEl.placeholder = placeholder;
         inputEl.style.display = showInput ? "block" : "none";
-
         confirmBtn.textContent = confirmText;
         confirmBtn.className = isDanger ? "btn-danger" : "btn-primary";
 
@@ -677,7 +670,7 @@
       document.getElementById("auth-submit").textContent = isSignup ? "Sign Up" : "Log In";
       document.getElementById("auth-toggle-text").innerHTML = isSignup
         ? 'Already have an account? <span id="auth-switch">Log In</span>'
-        : 'Don\'t have an account? <span id="auth-switch">Sign Up</span>';
+        : 'Don't have an account? <span id="auth-switch">Sign Up</span>';
       document.getElementById("auth-error").textContent = "";
       document.getElementById("auth-switch").addEventListener("click", toggleAuthMode);
     }
@@ -705,17 +698,68 @@
       }
     });
 
-    document.getElementById("logout-btn").addEventListener("click", () => {
+    function doLogout() {
       localStorage.removeItem("token");
       localStorage.removeItem("username");
       localStorage.removeItem("userId");
       token = null;
       username = null;
-      userId = null;
+      userId = 0;
       rooms = [];
       currentRoom = null;
       appScreen.style.display = "none";
       authScreen.style.display = "flex";
+    }
+    document.getElementById("logout-btn").addEventListener("click", doLogout);
+
+    // Account Management Modal
+    document.getElementById("open-account-btn").addEventListener("click", () => {
+      document.getElementById("acc-username").value = username;
+      document.getElementById("acc-password").value = "";
+      document.getElementById("account-backdrop").classList.add("open");
+    });
+
+    document.getElementById("acc-close").addEventListener("click", () => {
+      document.getElementById("account-backdrop").classList.remove("open");
+    });
+
+    document.getElementById("account-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newU = document.getElementById("acc-username").value.trim();
+      const newP = document.getElementById("acc-password").value;
+      try {
+        const updated = await api("/api/account/update", {
+          method: "POST",
+          body: JSON.stringify({ new_username: newU, new_password: newP })
+        });
+        username = updated.username;
+        localStorage.setItem("username", username);
+        document.getElementById("current-user-label").textContent = `@${username}`;
+        document.getElementById("account-backdrop").classList.remove("open");
+        showToast("Account updated!");
+        if (currentRoom) selectRoom(currentRoom);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById("acc-delete-btn").addEventListener("click", async () => {
+      document.getElementById("account-backdrop").classList.remove("open");
+      const confirmed = await openModal({
+        title: "Delete Account?",
+        desc: "This permanently removes your account and removes you from all groups.",
+        confirmText: "Delete My Account",
+        isDanger: true,
+        showInput: false
+      });
+      if (!confirmed) return;
+      try {
+        await api("/api/account/delete", { method: "POST" });
+        showToast("Account deleted");
+        doLogout();
+      } catch (err) {
+        showToast(err.message);
+      }
     });
 
     function getSavedOrder() {
@@ -749,23 +793,29 @@
       saveOrder(rooms);
       renderRoomList();
     }
+
     async function initApp() {
       authScreen.style.display = "none";
       appScreen.style.display = "flex";
-      document.getElementById("current-user-label").textContent = `@${username}`;
-      await loadRooms();
+      try {
+        const me = await api("/api/me");
+        userId = Number(me.id);
+        username = me.username;
+        localStorage.setItem("userId", userId);
+        localStorage.setItem("username", username);
+        document.getElementById("current-user-label").textContent = `@${username}`;
+        await loadRooms();
+      } catch (err) {
+        if (err.message === "Unauthorized") doLogout();
+      }
     }
 
     async function loadRooms() {
-      try {
-        const fetched = await api("/api/rooms");
-        rooms = applyRoomOrder(fetched);
-        renderRoomList();
-        if (!currentRoom && rooms.length > 0) {
-          selectRoom(rooms[0]);
-        }
-      } catch (err) {
-        if (err.message === "Unauthorized") document.getElementById("logout-btn").click();
+      const fetched = await api("/api/rooms");
+      rooms = applyRoomOrder(fetched);
+      renderRoomList();
+      if (!currentRoom && rooms.length > 0) {
+        selectRoom(rooms[0]);
       }
     }
 
@@ -800,14 +850,13 @@
     function selectRoom(room) {
       currentRoom = room;
       lastMessageId = 0;
-      lastRenderedSender = null;
       messagesBox.innerHTML = "";
       document.getElementById("active-room-name").textContent = room.name;
       document.getElementById("active-room-code").textContent = room.invite_code;
 
       const isGeneral = Number(room.id) === 1;
-      const isCreator = Number(room.created_by) === userId;
-      document.getElementById("leave-room-btn").style.display = (!isGeneral && !isCreator) ? "inline-block" : "none";
+      const isCreator = Number(room.created_by) === Number(userId);
+      document.getElementById("leave-room-btn").style.display = !isGeneral ? "inline-block" : "none";
       document.getElementById("delete-room-btn").style.display = (!isGeneral && isCreator) ? "inline-block" : "none";
 
       renderRoomList();
@@ -819,11 +868,7 @@
     });
 
     document.getElementById("new-room-btn").addEventListener("click", async () => {
-      const name = await openModal({
-        title: "New Group Chat",
-        placeholder: "e.g. Weekend Plans",
-        confirmText: "Create"
-      });
+      const name = await openModal({ title: "New Group Chat", placeholder: "e.g. Weekend Plans", confirmText: "Create" });
       if (!name) return;
       try {
         const room = await api("/api/rooms", { method: "POST", body: JSON.stringify({ name }) });
@@ -838,12 +883,7 @@
     });
 
     document.getElementById("join-room-btn").addEventListener("click", async () => {
-      const code = await openModal({
-        title: "Join Group",
-        desc: "Enter the 6-character invite code shared by a friend.",
-        placeholder: "Invite code",
-        confirmText: "Join"
-      });
+      const code = await openModal({ title: "Join Group", desc: "Enter the 6-character invite code.", placeholder: "Invite code", confirmText: "Join" });
       if (!code) return;
       try {
         const room = await api("/api/rooms/join", { method: "POST", body: JSON.stringify({ invite_code: code }) });
@@ -873,6 +913,7 @@
         await api("/api/rooms/leave", { method: "POST", body: JSON.stringify({ room_id: currentRoom.id }) });
         rooms = rooms.filter(r => r.id !== currentRoom.id);
         saveOrder(rooms);
+        currentRoom = null;
         showToast("Left group");
         if (rooms.length > 0) selectRoom(rooms[0]);
       } catch (err) {
@@ -894,6 +935,7 @@
         await api("/api/rooms/delete", { method: "POST", body: JSON.stringify({ room_id: currentRoom.id }) });
         rooms = rooms.filter(r => r.id !== currentRoom.id);
         saveOrder(rooms);
+        currentRoom = null;
         showToast("Group deleted");
         if (rooms.length > 0) selectRoom(rooms[0]);
       } catch (err) {
@@ -930,29 +972,20 @@
 
     function appendMessage(msg) {
       const isMe = msg.username === username;
-      const isNewSender = lastRenderedSender !== msg.username;
-      lastRenderedSender = msg.username;
-
       const row = document.createElement("div");
-      row.className = `msg-row ${isMe ? "outgoing" : "incoming"} ${isNewSender ? "new-sender" : ""}`;
+      row.className = `msg-row ${isMe ? "outgoing" : "incoming"}`;
 
-      if (!isMe && isNewSender) {
-        const sender = document.createElement("div");
-        sender.className = "msg-sender";
-        sender.textContent = msg.username;
-        row.appendChild(sender);
-      }
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      const date = new Date(msg.created_at + "Z");
+      const timeStr = isNaN(date) ? "" : date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      meta.textContent = `${isMe ? "You" : "@" + msg.username}${timeStr ? " • " + timeStr : ""}`;
+      row.appendChild(meta);
 
       const bubble = document.createElement("div");
       bubble.className = "bubble";
       bubble.textContent = msg.body;
       row.appendChild(bubble);
-
-      const time = document.createElement("div");
-      time.className = "msg-time";
-      const date = new Date(msg.created_at + "Z");
-      time.textContent = isNaN(date) ? "" : date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-      row.appendChild(time);
 
       messagesBox.appendChild(row);
     }
