@@ -56,10 +56,39 @@ export default {
     const currentUser = await env.DB.prepare("SELECT id, username FROM users WHERE token = ?").bind(token).first();
     if (!currentUser) return json({ error: "Unauthorized" }, 401);
 
-    // 3. LIST / CREATE / JOIN / LEAVE / DELETE ROOMS
+    // 3. ACCOUNT MANAGEMENT
+    if (url.pathname === "/api/me" && request.method === "GET") {
+      return json({ id: currentUser.id, username: currentUser.username });
+    }
+
+    if (url.pathname === "/api/account/update" && request.method === "POST") {
+      const { new_username, new_password } = await request.json();
+      try {
+        if (new_username?.trim() && new_username.trim() !== currentUser.username) {
+          await env.DB.prepare("UPDATE users SET username = ? WHERE id = ?").bind(new_username.trim(), currentUser.id).run();
+          await env.DB.prepare("UPDATE messages SET username = ? WHERE username = ?").bind(new_username.trim(), currentUser.username).run();
+          currentUser.username = new_username.trim();
+        }
+        if (new_password?.trim()) {
+          const pwHash = await hashPassword(new_password.trim());
+          await env.DB.prepare("UPDATE users SET password_hash = ? WHERE id = ?").bind(pwHash, currentUser.id).run();
+        }
+        return json({ id: currentUser.id, username: currentUser.username });
+      } catch {
+        return json({ error: "Username already taken" }, 409);
+      }
+    }
+
+    if (url.pathname === "/api/account/delete" && request.method === "POST") {
+      await env.DB.prepare("DELETE FROM room_members WHERE user_id = ?").bind(currentUser.id).run();
+      await env.DB.prepare("DELETE FROM users WHERE id = ?").bind(currentUser.id).run();
+      return json({ ok: true });
+    }
+
+    // 4. LIST / CREATE / JOIN / LEAVE / DELETE ROOMS (Strictly filtered by membership)
     if (url.pathname === "/api/rooms" && request.method === "GET") {
       const { results } = await env.DB.prepare(
-        "SELECT r.id, r.name, r.invite_code, r.created_by FROM rooms r JOIN room_members rm ON r.id = rm.room_id WHERE rm.user_id = ?"
+        "SELECT DISTINCT r.id, r.name, r.invite_code, r.created_by FROM rooms r INNER JOIN room_members rm ON r.id = rm.room_id WHERE rm.user_id = ?"
       ).bind(currentUser.id).all();
       return json(results);
     }
@@ -88,25 +117,26 @@ export default {
     if (url.pathname === "/api/rooms/leave" && request.method === "POST") {
       const { room_id } = await request.json();
       if (Number(room_id) === 1) return json({ error: "Cannot leave General" }, 400);
-      await env.DB.prepare("DELETE FROM room_members WHERE room_id = ? AND user_id = ?").bind(room_id, currentUser.id).run();
+      await env.DB.prepare("DELETE FROM room_members WHERE room_id = ? AND user_id = ?").bind(Number(room_id), currentUser.id).run();
       return json({ ok: true });
     }
 
     if (url.pathname === "/api/rooms/delete" && request.method === "POST") {
       const { room_id } = await request.json();
       if (Number(room_id) === 1) return json({ error: "Cannot delete General" }, 400);
-      const room = await env.DB.prepare("SELECT created_by FROM rooms WHERE id = ?").bind(room_id).first();
-      if (!room || room.created_by !== currentUser.id) return json({ error: "Only the creator can delete this group" }, 403);
-
-      await env.DB.prepare("DELETE FROM messages WHERE room_id = ?").bind(room_id).run();
-      await env.DB.prepare("DELETE FROM room_members WHERE room_id = ?").bind(room_id).run();
-      await env.DB.prepare("DELETE FROM rooms WHERE id = ?").bind(room_id).run();
+      const room = await env.DB.prepare("SELECT created_by FROM rooms WHERE id = ?").bind(Number(room_id)).first();
+      if (!room || Number(room.created_by) !== Number(currentUser.id)) {
+        return json({ error: "Only the creator can delete this group" }, 403);
+      }
+      await env.DB.prepare("DELETE FROM messages WHERE room_id = ?").bind(Number(room_id)).run();
+      await env.DB.prepare("DELETE FROM room_members WHERE room_id = ?").bind(Number(room_id)).run();
+      await env.DB.prepare("DELETE FROM rooms WHERE id = ?").bind(Number(room_id)).run();
       return json({ ok: true });
     }
 
-    // 4. POLL & SEND MESSAGES
+    // 5. POLL & SEND MESSAGES
     if (url.pathname === "/api/messages" && request.method === "GET") {
-      const roomId = url.searchParams.get("room_id");
+      const roomId = Number(url.searchParams.get("room_id"));
       const sinceId = Number(url.searchParams.get("since_id") || 0);
 
       const member = await env.DB.prepare("SELECT 1 FROM room_members WHERE room_id = ? AND user_id = ?").bind(roomId, currentUser.id).first();
@@ -122,12 +152,12 @@ export default {
       const { room_id, body } = await request.json();
       if (!body?.trim()) return json({ error: "Empty message" }, 400);
 
-      const member = await env.DB.prepare("SELECT 1 FROM room_members WHERE room_id = ? AND user_id = ?").bind(room_id, currentUser.id).first();
+      const member = await env.DB.prepare("SELECT 1 FROM room_members WHERE room_id = ? AND user_id = ?").bind(Number(room_id), currentUser.id).first();
       if (!member) return json({ error: "Forbidden" }, 403);
 
       const msg = await env.DB.prepare(
         "INSERT INTO messages (room_id, username, body) VALUES (?, ?, ?) RETURNING id, username, body, created_at"
-      ).bind(room_id, currentUser.username, body.trim()).first();
+      ).bind(Number(room_id), currentUser.username, body.trim()).first();
       return json(msg);
     }
 
