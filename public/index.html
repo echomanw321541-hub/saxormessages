@@ -622,7 +622,6 @@
         showToast("Push error: " + err.message);
       }
     });
-
     let isSignup = false;
     let token = localStorage.getItem("token");
     let username = localStorage.getItem("username");
@@ -737,6 +736,7 @@
       authScreen.style.display = "flex";
     }
     document.getElementById("logout-btn").addEventListener("click", doLogout);
+
     document.getElementById("open-account-btn").addEventListener("click", () => {
       document.getElementById("acc-username").value = username;
       document.getElementById("acc-password").value = "";
@@ -785,7 +785,6 @@
         showToast(err.message);
       }
     });
-
     function getSavedOrder() {
       try { return JSON.parse(localStorage.getItem("roomOrder_" + username) || "[]"); }
       catch { return []; }
@@ -1004,39 +1003,51 @@
     function appendMessage(msg) {
       const isMe = msg.username === username;
       const row = document.createElement("div");
-row.className = "msg-row " + (isMe ? "outgoing" : "incoming");
-const meta = document.createElement("div");
-meta.className = "msg-meta";
-const date = new Date(msg.created_at + "Z");
-const timeStr = isNaN(date) ? "" : date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-meta.textContent = (isMe ? "You" : "@" + msg.username) + (timeStr ? " • " + timeStr : "");
-row.appendChild(meta);
-const bubble = document.createElement("div");
-bubble.className = "bubble";
-bubble.textContent = msg.body;
-row.appendChild(bubble);
-messagesBox.appendChild(row);
-}
-document.getElementById("msg-form").addEventListener("submit", async (e) => {
-e.preventDefault();
-const input = document.getElementById("msg-input");
-const text = input.value.trim();
-if (!text || !currentRoom) return;
-input.value = "";
-try {
-await api("/api/messages", {
-method: "POST",
-body: JSON.stringify({ room_id: currentRoom.id, body: text })
-});
-await pollMessages();
-messagesBox.scrollTop = messagesBox.scrollHeight;
-} catch (err) {
-showToast("Failed to send: " + err.message);
-}
-});
-function escapeHtml(str) {
-return String(str).replace(/[&<>"']/g, m => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[m]));
-}
-setInterval(pollMessages, 2000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) pollMessages(); });
-if (token && username) initApp();
+      row.className = "msg-row " + (isMe ? "outgoing" : "incoming");
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      const date = new Date(msg.created_at + "Z");
+      const timeStr = isNaN(date) ? "" : date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      meta.textContent = (isMe ? "You" : "@" + msg.username) + (timeStr ? " • " + timeStr : "");
+      row.appendChild(meta);
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = msg.body;
+      row.appendChild(bubble);
+
+      messagesBox.appendChild(row);
+    }
+
+    document.getElementById("msg-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("msg-input");
+      const text = input.value.trim();
+      if (!text || !currentRoom) return;
+
+      input.value = "";
+      try {
+        await api("/api/messages", {
+          method: "POST",
+          body: JSON.stringify({ room_id: currentRoom.id, body: text })
+        });
+        await pollMessages();
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+      } catch (err) {
+        showToast("Failed to send: " + err.message);
+      }
+    });
+
+    function escapeHtml(str) {
+      const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+      return String(str).replace(/[&<>"']/g, m => map[m]);
+    }
+
+    setInterval(pollMessages, 2000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) pollMessages(); });
+
+    if (token && username) initApp();
+  </script>
+</body>
+</html>
