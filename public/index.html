@@ -1,18 +1,711 @@
-let currentRoomId = 1;
-let lastMessageId = 0;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Messages</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --sidebar-bg: #f5f5f7;
+      --header-bg: rgba(255, 255, 255, 0.85);
+      --border: #e5e5ea;
+      --text: #000000;
+      --text-muted: #8e8e93;
+      --bubble-in: #e9e9eb;
+      --bubble-in-text: #000000;
+      --bubble-out: #007aff;
+      --bubble-out-text: #ffffff;
+      --input-bg: #f2f2f7;
+      --hover: #e5e5ea;
+      --active-room: #007aff;
+      --active-room-text: #ffffff;
+    }
 
-async function pollMessages() {
-  if (document.hidden || !localStorage.getItem("token")) return;
+    body.dark {
+      --bg: #000000;
+      --sidebar-bg: #1c1c1e;
+      --header-bg: rgba(28, 28, 30, 0.85);
+      --border: #2c2c2e;
+      --text: #ffffff;
+      --text-muted: #8e8e93;
+      --bubble-in: #262629;
+      --bubble-in-text: #ffffff;
+      --bubble-out: #0a84ff;
+      --bubble-out-text: #ffffff;
+      --input-bg: #1c1c1e;
+      --hover: #2c2c2e;
+      --active-room: #0a84ff;
+      --active-room-text: #ffffff;
+    }
 
-  const res = await fetch(`/api/messages?room_id=${currentRoomId}&since_id=${lastMessageId}`, {
-    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
-  });
-  const messages = await res.json();
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-  for (const msg of messages) {
-    lastMessageId = Math.max(lastMessageId, msg.id);
-    renderMessage(msg); // Append to your chat box
-  }
-}
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      overflow: hidden;
+      transition: background 0.2s, color 0.2s;
+    }
 
-setInterval(pollMessages, 2000);
+    #auth-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100dvh;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-card h1 {
+      font-size: 24px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .auth-card input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .auth-card input:focus {
+      border-color: var(--bubble-out);
+    }
+
+    .btn-primary {
+      background: var(--bubble-out);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .auth-toggle {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .auth-toggle span {
+      color: var(--bubble-out);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .error-msg {
+      color: #ff3b30;
+      font-size: 13px;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    #app-screen {
+      display: none;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--bubble-out);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      line-height: 1;
+    }
+
+    .icon-btn:hover {
+      background: var(--hover);
+    }
+
+    .room-actions {
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .room-actions button {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .room-actions button:hover {
+      background: var(--hover);
+    }
+
+    .room-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .room-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .room-item:hover {
+      background: var(--hover);
+    }
+
+    .room-item.active {
+      background: var(--active-room);
+      color: var(--active-room-text);
+    }
+
+    .room-item .room-name {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .room-item .room-code {
+      font-size: 11px;
+      opacity: 0.75;
+      font-family: monospace;
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .logout-btn {
+      color: #ff3b30;
+      background: none;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      min-width: 0;
+    }
+
+    .chat-header {
+      height: 58px;
+      padding: 0 18px;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #mobile-back {
+      display: none;
+    }
+
+    .chat-title {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .invite-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--input-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    .invite-pill:hover {
+      color: var(--text);
+    }
+
+    .messages-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 72%;
+    }
+
+    .msg-row.outgoing {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.incoming {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-row.new-sender {
+      margin-top: 10px;
+    }
+
+    .msg-sender {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 0 12px 3px;
+      font-weight: 500;
+    }
+
+    .bubble {
+      padding: 9px 14px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.38;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    .outgoing .bubble {
+      background: var(--bubble-out);
+      color: var(--bubble-out-text);
+      border-bottom-right-radius: 5px;
+    }
+
+    .incoming .bubble {
+      background: var(--bubble-in);
+      color: var(--bubble-in-text);
+      border-bottom-left-radius: 5px;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin: 2px 10px 4px;
+    }
+
+    .chat-input-bar {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #msg-input {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    #send-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bubble-out);
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 680px) {
+      .sidebar {
+        width: 100%;
+      }
+      .chat-main {
+        display: none;
+        width: 100%;
+      }
+      #app-screen.mobile-chat-open .sidebar {
+        display: none;
+      }
+      #app-screen.mobile-chat-open .chat-main {
+        display: flex;
+      }
+      #mobile-back {
+        display: inline-block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="auth-screen">
+    <form class="auth-card" id="auth-form">
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" class="icon-btn theme-toggle" title="Toggle Dark Mode">🌓</button>
+      </div>
+      <h1 id="auth-title">Messages</h1>
+      <input type="text" id="auth-username" placeholder="Username" autocomplete="username" required />
+      <input type="password" id="auth-password" placeholder="Password" autocomplete="current-password" required />
+      <div class="error-msg" id="auth-error"></div>
+      <button type="submit" class="btn-primary" id="auth-submit">Log In</button>
+      <div class="auth-toggle" id="auth-toggle-text">
+        Don't have an account? <span id="auth-switch">Sign Up</span>
+      </div>
+    </form>
+  </div>
+
+  <div id="app-screen">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>Chats</h2>
+        <button class="icon-btn theme-toggle" title="Toggle Dark Mode">🌓</button>
+      </div>
+      <div class="room-actions">
+        <button id="new-room-btn">+ New Group</button>
+        <button id="join-room-btn">Join Code</button>
+      </div>
+      <div class="room-list" id="room-list"></div>
+      <div class="sidebar-footer">
+        <span id="current-user-label"></span>
+        <button class="logout-btn" id="logout-btn">Log Out</button>
+      </div>
+    </aside>
+
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="chat-header-left">
+          <button class="icon-btn" id="mobile-back" style="font-size:24px;">‹</button>
+          <span class="chat-title" id="active-room-name">General</span>
+        </div>
+        <button class="invite-pill" id="copy-invite-btn" title="Click to copy invite code">
+          Code: <strong id="active-room-code">welcome</strong>
+        </button>
+      </header>
+
+      <div class="messages-container" id="messages-box"></div>
+
+      <form class="chat-input-bar" id="msg-form">
+        <input type="text" id="msg-input" placeholder="iMessage" autocomplete="off" />
+        <button type="submit" id="send-btn">↑</button>
+      </form>
+    </main>
+  </div>
+  <script>
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      document.body.classList.add("dark");
+    }
+    document.querySelectorAll(".theme-toggle").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.body.classList.toggle("dark");
+        localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+      });
+    });
+
+    let isSignup = false;
+    let token = localStorage.getItem("token");
+    let username = localStorage.getItem("username");
+    let rooms = [];
+    let currentRoom = null;
+    let lastMessageId = 0;
+    let lastRenderedSender = null;
+    let isPolling = false;
+
+    const authScreen = document.getElementById("auth-screen");
+    const appScreen = document.getElementById("app-screen");
+    const messagesBox = document.getElementById("messages-box");
+
+    async function api(path, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const res = await fetch(path, { ...options, headers });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    function toggleAuthMode() {
+      isSignup = !isSignup;
+      document.getElementById("auth-title").textContent = isSignup ? "Create Account" : "Messages";
+      document.getElementById("auth-submit").textContent = isSignup ? "Sign Up" : "Log In";
+      document.getElementById("auth-toggle-text").innerHTML = isSignup
+        ? 'Already have an account? <span id="auth-switch">Log In</span>'
+        : 'Don\'t have an account? <span id="auth-switch">Sign Up</span>';
+      document.getElementById("auth-error").textContent = "";
+      document.getElementById("auth-switch").addEventListener("click", toggleAuthMode);
+    }
+    document.getElementById("auth-switch").addEventListener("click", toggleAuthMode);
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const u = document.getElementById("auth-username").value.trim();
+      const p = document.getElementById("auth-password").value;
+      const errEl = document.getElementById("auth-error");
+      errEl.textContent = "";
+
+      try {
+        const endpoint = isSignup ? "/api/signup" : "/api/login";
+        const data = await api(endpoint, { method: "POST", body: JSON.stringify({ username: u, password: p }) });
+        token = data.token;
+        username = data.username;
+        localStorage.setItem("token", token);
+        localStorage.setItem("username", username);
+        initApp();
+      } catch (err) {
+        errEl.textContent = err.message;
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem("token");
+      localStorage.removeItem("username");
+      token = null;
+      username = null;
+      appScreen.style.display = "none";
+      authScreen.style.display = "flex";
+    });
+
+    async function initApp() {
+      authScreen.style.display = "none";
+      appScreen.style.display = "flex";
+      document.getElementById("current-user-label").textContent = `@${username}`;
+      await loadRooms();
+    }
+
+    async function loadRooms() {
+      try {
+        rooms = await api("/api/rooms");
+        renderRoomList();
+        if (!currentRoom && rooms.length > 0) {
+          selectRoom(rooms[0]);
+        }
+      } catch (err) {
+        if (err.message === "Unauthorized") document.getElementById("logout-btn").click();
+      }
+    }
+
+    function renderRoomList() {
+      const list = document.getElementById("room-list");
+      list.innerHTML = "";
+      rooms.forEach(room => {
+        const div = document.createElement("div");
+        div.className = `room-item ${currentRoom?.id === room.id ? "active" : ""}`;
+        div.innerHTML = `<span class="room-name">${escapeHtml(room.name)}</span> <span class="room-code">#${escapeHtml(room.invite_code)}</span>`;
+        div.addEventListener("click", () => {
+          selectRoom(room);
+          appScreen.classList.add("mobile-chat-open");
+        });
+        list.appendChild(div);
+      });
+    }
+
+    function selectRoom(room) {
+      currentRoom = room;
+      lastMessageId = 0;
+      lastRenderedSender = null;
+      messagesBox.innerHTML = "";
+      document.getElementById("active-room-name").textContent = room.name;
+      document.getElementById("active-room-code").textContent = room.invite_code;
+      renderRoomList();
+      pollMessages();
+    }
+
+    document.getElementById("mobile-back").addEventListener("click", () => {
+      appScreen.classList.remove("mobile-chat-open");
+    });
+
+    document.getElementById("new-room-btn").addEventListener("click", async () => {
+      const name = prompt("Enter a group chat name:");
+      if (!name?.trim()) return;
+      const room = await api("/api/rooms", { method: "POST", body: JSON.stringify({ name: name.trim() }) });
+      rooms.push(room);
+      selectRoom(room);
+      appScreen.classList.add("mobile-chat-open");
+    });
+
+    document.getElementById("join-room-btn").addEventListener("click", async () => {
+      const code = prompt("Enter the 6-character invite code:");
+      if (!code?.trim()) return;
+      try {
+        const room = await api("/api/rooms/join", { method: "POST", body: JSON.stringify({ invite_code: code.trim() }) });
+        if (!rooms.find(r => r.id === room.id)) rooms.push(room);
+        selectRoom(room);
+        appScreen.classList.add("mobile-chat-open");
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    document.getElementById("copy-invite-btn").addEventListener("click", () => {
+      if (!currentRoom) return;
+      navigator.clipboard.writeText(currentRoom.invite_code);
+      const pill = document.getElementById("copy-invite-btn");
+      const orig = pill.innerHTML;
+      pill.textContent = "Copied!";
+      setTimeout(() => (pill.innerHTML = orig), 1500);
+    });
+
+    async function pollMessages() {
+      if (!token || !currentRoom || document.hidden || isPolling) return;
+      isPolling = true;
+      try {
+        const msgs = await api(`/api/messages?room_id=${currentRoom.id}&since_id=${lastMessageId}`);
+        if (msgs.length > 0) {
+          const isAtBottom = messagesBox.scrollHeight - messagesBox.scrollTop - messagesBox.clientHeight < 60;
+          msgs.forEach(msg => {
+            if (msg.id > lastMessageId) {
+              lastMessageId = msg.id;
+              appendMessage(msg);
+            }
+          });
+          if (isAtBottom) messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+      } catch (e) {
+      } finally {
+        isPolling = false;
+      }
+    }
+
+    function appendMessage(msg) {
+      const isMe = msg.username === username;
+      const isNewSender = lastRenderedSender !== msg.username;
+      lastRenderedSender = msg.username;
+
+      const row = document.createElement("div");
+      row.className = `msg-row ${isMe ? "outgoing" : "incoming"} ${isNewSender ? "new-sender" : ""}`;
+
+      if (!isMe && isNewSender) {
+        const sender = document.createElement("div");
+        sender.className = "msg-sender";
+        sender.textContent = msg.username;
+        row.appendChild(sender);
+      }
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = msg.body;
+      row.appendChild(bubble);
+
+      const time = document.createElement("div");
+      time.className = "msg-time";
+      const date = new Date(msg.created_at + "Z");
+      time.textContent = isNaN(date) ? "" : date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      row.appendChild(time);
+
+      messagesBox.appendChild(row);
+    }
+
+    document.getElementById("msg-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("msg-input");
+      const text = input.value.trim();
+      if (!text || !currentRoom) return;
+
+      input.value = "";
+      try {
+        await api("/api/messages", {
+          method: "POST",
+          body: JSON.stringify({ room_id: currentRoom.id, body: text })
+        });
+        await pollMessages();
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+      } catch (err) {
+        alert("Failed to send: " + err.message);
+      }
+    });
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    setInterval(pollMessages, 2000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) pollMessages(); });
+
+    if (token && username) initApp();
+  </script>
+</body>
+</html>
