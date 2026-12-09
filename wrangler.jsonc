@@ -5,12 +5,13 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
-  },
+{
+  // ...
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "friend-chat-db",
-      "database_id": "PASTE_YOUR_D1_ID_HERE"
+      "database_id": "f8f6c38e-4e49-45d6-92f3-b3d97d48a556"
     }
-  ]
+  ],
+  // ...
 }
