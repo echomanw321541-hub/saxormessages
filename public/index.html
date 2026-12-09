@@ -76,12 +76,7 @@
       gap: 14px;
     }
 
-    .auth-card h1 {
-      font-size: 24px;
-      font-weight: 700;
-      text-align: center;
-      margin-bottom: 4px;
-    }
+    .auth-card h1 { font-size: 24px; font-weight: 700; text-align: center; margin-bottom: 4px; }
 
     input[type="text"], input[type="password"] {
       width: 100%;
@@ -94,16 +89,9 @@
       outline: none;
     }
 
-    input[type="text"]:focus, input[type="password"]:focus {
-      border-color: var(--bubble-out);
-    }
+    input[type="text"]:focus, input[type="password"]:focus { border-color: var(--bubble-out); }
 
-    .pw-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
+    .pw-wrap { position: relative; display: flex; align-items: center; }
     .pw-wrap input { padding-right: 42px; }
 
     .pw-eye {
@@ -153,11 +141,7 @@
     .auth-toggle { text-align: center; font-size: 13px; color: var(--text-muted); }
     .auth-toggle span { color: var(--bubble-out); cursor: pointer; font-weight: 600; }
     .error-msg { color: #ff3b30; font-size: 13px; text-align: center; min-height: 18px; }
-    #app-screen {
-      display: none;
-      height: 100dvh;
-      width: 100%;
-    }
+    #app-screen { display: none; height: 100dvh; width: 100%; }
 
     .sidebar {
       width: 290px;
@@ -288,13 +272,7 @@
       cursor: pointer;
       font-size: 13px;
     }
-    .chat-main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg);
-      min-width: 0;
-    }
+    .chat-main { flex: 1; display: flex; flex-direction: column; background: var(--bg); min-width: 0; }
 
     .chat-header {
       height: 58px;
@@ -339,12 +317,7 @@
       gap: 8px;
     }
 
-    .msg-row {
-      display: flex;
-      flex-direction: column;
-      max-width: 75%;
-    }
-
+    .msg-row { display: flex; flex-direction: column; max-width: 75%; }
     .msg-row.outgoing { align-self: flex-end; align-items: flex-end; }
     .msg-row.incoming { align-self: flex-start; align-items: flex-start; }
 
@@ -367,17 +340,8 @@
       white-space: pre-wrap;
     }
 
-    .outgoing .bubble {
-      background: var(--bubble-out);
-      color: var(--bubble-out-text);
-      border-bottom-right-radius: 5px;
-    }
-
-    .incoming .bubble {
-      background: var(--bubble-in);
-      color: var(--bubble-in-text);
-      border-bottom-left-radius: 5px;
-    }
+    .outgoing .bubble { background: var(--bubble-out); color: var(--bubble-out-text); border-bottom-right-radius: 5px; }
+    .incoming .bubble { background: var(--bubble-in); color: var(--bubble-in-text); border-bottom-left-radius: 5px; }
 
     .chat-input-bar {
       padding: 10px 16px;
@@ -500,7 +464,10 @@
     <aside class="sidebar">
       <div class="sidebar-header">
         <h2>Chats</h2>
-        <button class="icon-btn theme-toggle" title="Toggle Dark Mode">🌓</button>
+        <div style="display:flex; gap:4px;">
+          <button class="icon-btn" id="push-toggle" title="Enable Push Notifications">🔕</button>
+          <button class="icon-btn theme-toggle" title="Toggle Dark Mode">🌓</button>
+        </div>
       </div>
       <div class="room-actions">
         <button id="new-room-btn">+ New Group</button>
@@ -589,6 +556,71 @@
         input.type = isHidden ? "text" : "password";
         btn.textContent = isHidden ? "🙈" : "👁️";
       });
+    });
+
+    const pushBtn = document.getElementById("push-toggle");
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+      return outputArray;
+    }
+
+    async function syncPushButton() {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+        pushBtn.style.display = "none";
+        return;
+      }
+      try {
+        const reg = await navigator.serviceWorker.register("/sw.js");
+        const sub = await reg.pushManager.getSubscription();
+        pushBtn.textContent = sub ? "🔔" : "🔕";
+        pushBtn.title = sub ? "Background Push Notifications On" : "Enable Background Push Notifications";
+      } catch {}
+    }
+    syncPushButton();
+
+    pushBtn.addEventListener("click", async () => {
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const existing = await reg.pushManager.getSubscription();
+
+        if (existing) {
+          await api("/api/push/unsubscribe", {
+            method: "POST",
+            body: JSON.stringify({ endpoint: existing.endpoint })
+          });
+          await existing.unsubscribe();
+          pushBtn.textContent = "🔕";
+          showToast("Push notifications turned off");
+        } else {
+          const perm = await Notification.requestPermission();
+          if (perm !== "granted") {
+            showToast("Notification permission blocked");
+            return;
+          }
+          const { publicKey } = await api("/api/push/vapid-key");
+          if (!publicKey) {
+            showToast("VAPID_PUBLIC_KEY not configured on server");
+            return;
+          }
+          const sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(publicKey)
+          });
+          await api("/api/push/subscribe", {
+            method: "POST",
+            body: JSON.stringify(sub.toJSON())
+          });
+          pushBtn.textContent = "🔔";
+          showToast("Background notifications enabled!");
+        }
+      } catch (err) {
+        showToast("Push error: " + err.message);
+      }
     });
 
     let isSignup = false;
@@ -705,7 +737,6 @@
       authScreen.style.display = "flex";
     }
     document.getElementById("logout-btn").addEventListener("click", doLogout);
-
     document.getElementById("open-account-btn").addEventListener("click", () => {
       document.getElementById("acc-username").value = username;
       document.getElementById("acc-password").value = "";
@@ -754,6 +785,7 @@
         showToast(err.message);
       }
     });
+
     function getSavedOrder() {
       try { return JSON.parse(localStorage.getItem("roomOrder_" + username) || "[]"); }
       catch { return []; }
@@ -972,50 +1004,39 @@
     function appendMessage(msg) {
       const isMe = msg.username === username;
       const row = document.createElement("div");
-      row.className = "msg-row " + (isMe ? "outgoing" : "incoming");
-
-      const meta = document.createElement("div");
-      meta.className = "msg-meta";
-      const date = new Date(msg.created_at + "Z");
-      const timeStr = isNaN(date) ? "" : date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-      meta.textContent = (isMe ? "You" : "@" + msg.username) + (timeStr ? " • " + timeStr : "");
-      row.appendChild(meta);
-
-      const bubble = document.createElement("div");
-      bubble.className = "bubble";
-      bubble.textContent = msg.body;
-      row.appendChild(bubble);
-
-      messagesBox.appendChild(row);
-    }
-
-    document.getElementById("msg-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const input = document.getElementById("msg-input");
-      const text = input.value.trim();
-      if (!text || !currentRoom) return;
-
-      input.value = "";
-      try {
-        await api("/api/messages", {
-          method: "POST",
-          body: JSON.stringify({ room_id: currentRoom.id, body: text })
-        });
-        await pollMessages();
-        messagesBox.scrollTop = messagesBox.scrollHeight;
-      } catch (err) {
-        showToast("Failed to send: " + err.message);
-      }
-    });
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    setInterval(pollMessages, 2000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) pollMessages(); });
-
-    if (token && username) initApp();
-  </script>
-</body>
-</html>
+row.className = "msg-row " + (isMe ? "outgoing" : "incoming");
+const meta = document.createElement("div");
+meta.className = "msg-meta";
+const date = new Date(msg.created_at + "Z");
+const timeStr = isNaN(date) ? "" : date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+meta.textContent = (isMe ? "You" : "@" + msg.username) + (timeStr ? " • " + timeStr : "");
+row.appendChild(meta);
+const bubble = document.createElement("div");
+bubble.className = "bubble";
+bubble.textContent = msg.body;
+row.appendChild(bubble);
+messagesBox.appendChild(row);
+}
+document.getElementById("msg-form").addEventListener("submit", async (e) => {
+e.preventDefault();
+const input = document.getElementById("msg-input");
+const text = input.value.trim();
+if (!text || !currentRoom) return;
+input.value = "";
+try {
+await api("/api/messages", {
+method: "POST",
+body: JSON.stringify({ room_id: currentRoom.id, body: text })
+});
+await pollMessages();
+messagesBox.scrollTop = messagesBox.scrollHeight;
+} catch (err) {
+showToast("Failed to send: " + err.message);
+}
+});
+function escapeHtml(str) {
+return String(str).replace(/[&<>"']/g, m => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[m]));
+}
+setInterval(pollMessages, 2000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pollMessages(); });
+if (token && username) initApp();
