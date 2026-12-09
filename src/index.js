@@ -85,7 +85,7 @@ export default {
       return json({ ok: true });
     }
 
-    // 4. LIST / CREATE / JOIN / LEAVE / DELETE ROOMS (Strictly filtered by membership)
+    // 4. LIST / CREATE / JOIN / LEAVE / DELETE ROOMS
     if (url.pathname === "/api/rooms" && request.method === "GET") {
       const { results } = await env.DB.prepare(
         "SELECT DISTINCT r.id, r.name, r.invite_code, r.created_by FROM rooms r INNER JOIN room_members rm ON r.id = rm.room_id WHERE rm.user_id = ?"
