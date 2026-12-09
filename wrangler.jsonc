@@ -5,13 +5,11 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
-{
-  // ...
+  },
   "d1_databases": [
     {
       "binding": "DB",
       "database_id": "f8f6c38e-4e49-45d6-92f3-b3d97d48a556"
     }
-  ],
-  // ...
+  ]
 }
