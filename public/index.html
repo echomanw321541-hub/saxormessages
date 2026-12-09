@@ -1,0 +1,18 @@
+let currentRoomId = 1;
+let lastMessageId = 0;
+
+async function pollMessages() {
+  if (document.hidden || !localStorage.getItem("token")) return;
+
+  const res = await fetch(`/api/messages?room_id=${currentRoomId}&since_id=${lastMessageId}`, {
+    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+  });
+  const messages = await res.json();
+
+  for (const msg of messages) {
+    lastMessageId = Math.max(lastMessageId, msg.id);
+    renderMessage(msg); // Append to your chat box
+  }
+}
+
+setInterval(pollMessages, 2000);
