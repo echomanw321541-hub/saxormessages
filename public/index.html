@@ -657,9 +657,11 @@
 
     async function api(path, options = {}) {
       const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
+      if (token) headers["Authorization"] = "Bearer " + token;
       const res = await fetch(path, { ...options, headers });
-      const data = await res.json();
+      const text = await res.text();
+      let data = {};
+      try { data = JSON.parse(text); } catch { data = { error: "Server returned invalid response" }; }
       if (!res.ok) throw new Error(data.error || "Request failed");
       return data;
     }
@@ -734,7 +736,7 @@
         });
         username = updated.username;
         localStorage.setItem("username", username);
-        document.getElementById("current-user-label").textContent = `@${username}`;
+        document.getElementById("current-user-label").textContent = "@" + username;
         document.getElementById("account-backdrop").classList.remove("open");
         showToast("Account updated!");
         if (currentRoom) selectRoom(currentRoom);
@@ -763,12 +765,12 @@
     });
 
     function getSavedOrder() {
-      try { return JSON.parse(localStorage.getItem(`roomOrder_${username}`) || "[]"); }
+      try { return JSON.parse(localStorage.getItem("roomOrder_" + username) || "[]"); }
       catch { return []; }
     }
 
     function saveOrder(roomList) {
-      localStorage.setItem(`roomOrder_${username}`, JSON.stringify(roomList.map(r => r.id)));
+      localStorage.setItem("roomOrder_" + username, JSON.stringify(roomList.map(r => r.id)));
     }
 
     function applyRoomOrder(fetchedRooms) {
@@ -797,16 +799,24 @@
     async function initApp() {
       authScreen.style.display = "none";
       appScreen.style.display = "flex";
+      document.getElementById("current-user-label").textContent = "@" + username;
       try {
         const me = await api("/api/me");
         userId = Number(me.id);
         username = me.username;
         localStorage.setItem("userId", userId);
         localStorage.setItem("username", username);
-        document.getElementById("current-user-label").textContent = `@${username}`;
+        document.getElementById("current-user-label").textContent = "@" + username;
+      } catch (err) {
+        if (err.message === "Unauthorized") {
+          doLogout();
+          return;
+        }
+      }
+      try {
         await loadRooms();
       } catch (err) {
-        if (err.message === "Unauthorized") doLogout();
+        showToast("Could not load rooms: " + err.message);
       }
     }
 
@@ -824,20 +834,19 @@
       list.innerHTML = "";
       rooms.forEach((room, idx) => {
         const div = document.createElement("div");
-        div.className = `room-item ${currentRoom?.id === room.id ? "active" : ""}`;
-        div.innerHTML = `
-          <div class="room-info">
-            <span class="room-name">${escapeHtml(room.name)}</span>
-            <span class="room-code">#${escapeHtml(room.invite_code)}</span>
-          </div>
-          <div class="reorder-btns">
-            <button class="reorder-btn" title="Move up">↑</button>
-            <button class="reorder-btn" title="Move down">↓</button>
-          </div>
-        `;
-        const [upBtn, downBtn] = div.querySelectorAll(".reorder-btn");
-        upBtn.onclick = (e) => moveRoom(idx, -1, e);
-        downBtn.onclick = (e) => moveRoom(idx, 1, e);
+        div.className = "room-item" + (currentRoom && currentRoom.id === room.id ? " active" : "");
+        div.innerHTML =
+          '<div class="room-info">' +
+            '<span class="room-name">' + escapeHtml(room.name) + '</span>' +
+            '<span class="room-code">#' + escapeHtml(room.invite_code) + '</span>' +
+          '</div>' +
+          '<div class="reorder-btns">' +
+            '<button class="reorder-btn" title="Move up">↑</button>' +
+            '<button class="reorder-btn" title="Move down">↓</button>' +
+          '</div>';
+        const btns = div.querySelectorAll(".reorder-btn");
+        btns[0].onclick = (e) => moveRoom(idx, -1, e);
+        btns[1].onclick = (e) => moveRoom(idx, 1, e);
 
         div.addEventListener("click", () => {
           selectRoom(room);
@@ -876,7 +885,7 @@
         saveOrder(rooms);
         selectRoom(room);
         appScreen.classList.add("mobile-chat-open");
-        showToast(`Created "${room.name}"`);
+        showToast('Created "' + room.name + '"');
       } catch (err) {
         showToast(err.message);
       }
@@ -893,7 +902,7 @@
         }
         selectRoom(room);
         appScreen.classList.add("mobile-chat-open");
-        showToast(`Joined "${room.name}"`);
+        showToast('Joined "' + room.name + '"');
       } catch (err) {
         showToast(err.message);
       }
@@ -902,7 +911,7 @@
     document.getElementById("leave-room-btn").addEventListener("click", async () => {
       if (!currentRoom) return;
       const confirmed = await openModal({
-        title: `Leave "${currentRoom.name}"?`,
+        title: 'Leave "' + currentRoom.name + '"?',
         desc: "You will need the invite code to rejoin later.",
         confirmText: "Leave Group",
         isDanger: true,
@@ -924,7 +933,7 @@
     document.getElementById("delete-room-btn").addEventListener("click", async () => {
       if (!currentRoom) return;
       const confirmed = await openModal({
-        title: `Delete "${currentRoom.name}"?`,
+        title: 'Delete "' + currentRoom.name + '"?',
         desc: "This permanently deletes the group and all messages for everyone.",
         confirmText: "Delete Forever",
         isDanger: true,
@@ -946,14 +955,14 @@
     document.getElementById("copy-invite-btn").addEventListener("click", () => {
       if (!currentRoom) return;
       navigator.clipboard.writeText(currentRoom.invite_code);
-      showToast(`Copied invite code: ${currentRoom.invite_code}`);
+      showToast("Copied invite code: " + currentRoom.invite_code);
     });
 
     async function pollMessages() {
       if (!token || !currentRoom || document.hidden || isPolling) return;
       isPolling = true;
       try {
-        const msgs = await api(`/api/messages?room_id=${currentRoom.id}&since_id=${lastMessageId}`);
+        const msgs = await api("/api/messages?room_id=" + currentRoom.id + "&since_id=" + lastMessageId);
         if (msgs.length > 0) {
           const isAtBottom = messagesBox.scrollHeight - messagesBox.scrollTop - messagesBox.clientHeight < 60;
           msgs.forEach(msg => {
@@ -973,13 +982,13 @@
     function appendMessage(msg) {
       const isMe = msg.username === username;
       const row = document.createElement("div");
-      row.className = `msg-row ${isMe ? "outgoing" : "incoming"}`;
+      row.className = "msg-row " + (isMe ? "outgoing" : "incoming");
 
       const meta = document.createElement("div");
       meta.className = "msg-meta";
       const date = new Date(msg.created_at + "Z");
       const timeStr = isNaN(date) ? "" : date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-      meta.textContent = `${isMe ? "You" : "@" + msg.username}${timeStr ? " • " + timeStr : ""}`;
+      meta.textContent = (isMe ? "You" : "@" + msg.username) + (timeStr ? " • " + timeStr : "");
       row.appendChild(meta);
 
       const bubble = document.createElement("div");
@@ -1010,7 +1019,7 @@
     });
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
     setInterval(pollMessages, 2000);
