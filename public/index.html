@@ -20,6 +20,7 @@
       --hover: #e5e5ea;
       --active-room: #007aff;
       --active-room-text: #ffffff;
+      --modal-bg: #ffffff;
     }
 
     body.dark {
@@ -37,6 +38,7 @@
       --hover: #2c2c2e;
       --active-room: #0a84ff;
       --active-room-text: #ffffff;
+      --modal-bg: #1c1c1e;
     }
 
     * {
@@ -81,7 +83,7 @@
       margin-bottom: 4px;
     }
 
-    .auth-card input {
+    input[type="text"], input[type="password"] {
       width: 100%;
       padding: 12px 14px;
       border-radius: 12px;
@@ -92,7 +94,7 @@
       outline: none;
     }
 
-    .auth-card input:focus {
+    input[type="text"]:focus, input[type="password"]:focus {
       border-color: var(--bubble-out);
     }
 
@@ -101,14 +103,34 @@
       color: #fff;
       border: none;
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px 16px;
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .btn-primary:hover {
-      opacity: 0.92;
+    .btn-primary:hover { opacity: 0.92; }
+
+    .btn-secondary {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: #ff3b30;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .auth-toggle {
@@ -129,7 +151,6 @@
       text-align: center;
       min-height: 18px;
     }
-
     #app-screen {
       display: none;
       height: 100dvh;
@@ -137,7 +158,7 @@
     }
 
     .sidebar {
-      width: 280px;
+      width: 290px;
       background: var(--sidebar-bg);
       border-right: 1px solid var(--border);
       display: flex;
@@ -169,9 +190,7 @@
       line-height: 1;
     }
 
-    .icon-btn:hover {
-      background: var(--hover);
-    }
+    .icon-btn:hover { background: var(--hover); }
 
     .room-actions {
       padding: 10px 12px;
@@ -192,9 +211,7 @@
       cursor: pointer;
     }
 
-    .room-actions button:hover {
-      background: var(--hover);
-    }
+    .room-actions button:hover { background: var(--hover); }
 
     .room-list {
       flex: 1;
@@ -212,20 +229,29 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
 
-    .room-item:hover {
-      background: var(--hover);
-    }
+    .room-item:hover { background: var(--hover); }
 
     .room-item.active {
       background: var(--active-room);
       color: var(--active-room-text);
     }
 
+    .room-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
     .room-item .room-name {
       font-weight: 600;
       font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .room-item .room-code {
@@ -233,6 +259,33 @@
       opacity: 0.75;
       font-family: monospace;
     }
+
+    .reorder-btns {
+      display: flex;
+      gap: 2px;
+      opacity: 0.45;
+    }
+
+    .room-item:hover .reorder-btns,
+    .room-item.active .reorder-btns {
+      opacity: 1;
+    }
+
+    .reorder-btn {
+      background: rgba(128, 128, 128, 0.2);
+      border: none;
+      color: inherit;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reorder-btn:hover { background: rgba(128, 128, 128, 0.35); }
 
     .sidebar-footer {
       padding: 12px 16px;
@@ -251,7 +304,6 @@
       cursor: pointer;
       font-size: 13px;
     }
-
     .chat-main {
       flex: 1;
       display: flex;
@@ -262,7 +314,7 @@
 
     .chat-header {
       height: 58px;
-      padding: 0 18px;
+      padding: 0 16px;
       background: var(--header-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -270,36 +322,50 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       flex-shrink: 0;
     }
 
     .chat-header-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
     }
 
-    #mobile-back {
-      display: none;
+    .chat-header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
+
+    #mobile-back { display: none; }
 
     .chat-title {
       font-weight: 700;
       font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .invite-pill {
+    .header-pill {
       font-size: 12px;
       color: var(--text-muted);
       background: var(--input-bg);
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
       cursor: pointer;
       border: 1px solid var(--border);
+      font-weight: 500;
     }
 
-    .invite-pill:hover {
-      color: var(--text);
+    .header-pill:hover { color: var(--text); }
+
+    .header-pill.danger {
+      color: #ff3b30;
+      border-color: rgba(255, 59, 48, 0.3);
     }
 
     .messages-container {
@@ -317,19 +383,9 @@
       max-width: 72%;
     }
 
-    .msg-row.outgoing {
-      align-self: flex-end;
-      align-items: flex-end;
-    }
-
-    .msg-row.incoming {
-      align-self: flex-start;
-      align-items: flex-start;
-    }
-
-    .msg-row.new-sender {
-      margin-top: 10px;
-    }
+    .msg-row.outgoing { align-self: flex-end; align-items: flex-end; }
+    .msg-row.incoming { align-self: flex-start; align-items: flex-start; }
+    .msg-row.new-sender { margin-top: 10px; }
 
     .msg-sender {
       font-size: 11px;
@@ -401,23 +457,63 @@
       flex-shrink: 0;
     }
 
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 340px;
+      background: var(--modal-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-box h3 { font-size: 18px; font-weight: 700; text-align: center; }
+    .modal-box p { font-size: 14px; color: var(--text-muted); text-align: center; line-height: 1.4; }
+    .modal-actions { display: flex; gap: 10px; }
+    .modal-actions button { flex: 1; }
+
+    #toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(30, 30, 32, 0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+    }
+
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
     @media (max-width: 680px) {
-      .sidebar {
-        width: 100%;
-      }
-      .chat-main {
-        display: none;
-        width: 100%;
-      }
-      #app-screen.mobile-chat-open .sidebar {
-        display: none;
-      }
-      #app-screen.mobile-chat-open .chat-main {
-        display: flex;
-      }
-      #mobile-back {
-        display: inline-block;
-      }
+      .sidebar { width: 100%; }
+      .chat-main { display: none; width: 100%; }
+      #app-screen.mobile-chat-open .sidebar { display: none; }
+      #app-screen.mobile-chat-open .chat-main { display: flex; }
+      #mobile-back { display: inline-block; }
     }
   </style>
 </head>
@@ -461,9 +557,13 @@
           <button class="icon-btn" id="mobile-back" style="font-size:24px;">‹</button>
           <span class="chat-title" id="active-room-name">General</span>
         </div>
-        <button class="invite-pill" id="copy-invite-btn" title="Click to copy invite code">
-          Code: <strong id="active-room-code">welcome</strong>
-        </button>
+        <div class="chat-header-right">
+          <button class="header-pill" id="copy-invite-btn" title="Copy invite code">
+            Code: <strong id="active-room-code">welcome</strong>
+          </button>
+          <button class="header-pill danger" id="leave-room-btn" style="display:none;">Leave</button>
+          <button class="header-pill danger" id="delete-room-btn" style="display:none;">Delete</button>
+        </div>
       </header>
 
       <div class="messages-container" id="messages-box"></div>
@@ -474,6 +574,20 @@
       </form>
     </main>
   </div>
+
+  <div class="modal-backdrop" id="modal-backdrop">
+    <form class="modal-box" id="modal-form">
+      <h3 id="modal-title">Title</h3>
+      <p id="modal-desc" style="display:none;"></p>
+      <input type="text" id="modal-input" autocomplete="off" style="display:none;" />
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="modal-cancel">Cancel</button>
+        <button type="submit" class="btn-primary" id="modal-confirm">Confirm</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast"></div>
   <script>
     const savedTheme = localStorage.getItem("theme");
     if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
@@ -489,6 +603,7 @@
     let isSignup = false;
     let token = localStorage.getItem("token");
     let username = localStorage.getItem("username");
+    let userId = Number(localStorage.getItem("userId"));
     let rooms = [];
     let currentRoom = null;
     let lastMessageId = 0;
@@ -498,6 +613,54 @@
     const authScreen = document.getElementById("auth-screen");
     const appScreen = document.getElementById("app-screen");
     const messagesBox = document.getElementById("messages-box");
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function openModal({ title, desc = "", placeholder = "", confirmText = "Confirm", isDanger = false, showInput = true }) {
+      return new Promise(resolve => {
+        const backdrop = document.getElementById("modal-backdrop");
+        const titleEl = document.getElementById("modal-title");
+        const descEl = document.getElementById("modal-desc");
+        const inputEl = document.getElementById("modal-input");
+        const confirmBtn = document.getElementById("modal-confirm");
+        const cancelBtn = document.getElementById("modal-cancel");
+        const form = document.getElementById("modal-form");
+
+        titleEl.textContent = title;
+        descEl.textContent = desc;
+        descEl.style.display = desc ? "block" : "none";
+
+        inputEl.value = "";
+        inputEl.placeholder = placeholder;
+        inputEl.style.display = showInput ? "block" : "none";
+
+        confirmBtn.textContent = confirmText;
+        confirmBtn.className = isDanger ? "btn-danger" : "btn-primary";
+
+        backdrop.classList.add("open");
+        if (showInput) setTimeout(() => inputEl.focus(), 50);
+
+        const cleanup = (val) => {
+          backdrop.classList.remove("open");
+          form.onsubmit = null;
+          cancelBtn.onclick = null;
+          resolve(val);
+        };
+
+        cancelBtn.onclick = () => cleanup(null);
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          cleanup(showInput ? inputEl.value.trim() : true);
+        };
+      });
+    }
 
     async function api(path, options = {}) {
       const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
@@ -532,8 +695,10 @@
         const data = await api(endpoint, { method: "POST", body: JSON.stringify({ username: u, password: p }) });
         token = data.token;
         username = data.username;
+        userId = Number(data.id);
         localStorage.setItem("token", token);
         localStorage.setItem("username", username);
+        localStorage.setItem("userId", userId);
         initApp();
       } catch (err) {
         errEl.textContent = err.message;
@@ -543,12 +708,47 @@
     document.getElementById("logout-btn").addEventListener("click", () => {
       localStorage.removeItem("token");
       localStorage.removeItem("username");
+      localStorage.removeItem("userId");
       token = null;
       username = null;
+      userId = null;
+      rooms = [];
+      currentRoom = null;
       appScreen.style.display = "none";
       authScreen.style.display = "flex";
     });
 
+    function getSavedOrder() {
+      try { return JSON.parse(localStorage.getItem(`roomOrder_${username}`) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveOrder(roomList) {
+      localStorage.setItem(`roomOrder_${username}`, JSON.stringify(roomList.map(r => r.id)));
+    }
+
+    function applyRoomOrder(fetchedRooms) {
+      const order = getSavedOrder();
+      return [...fetchedRooms].sort((a, b) => {
+        const ia = order.indexOf(a.id);
+        const ib = order.indexOf(b.id);
+        if (ia === -1 && ib === -1) return 0;
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+      });
+    }
+
+    function moveRoom(index, dir, e) {
+      e.stopPropagation();
+      const target = index + dir;
+      if (target < 0 || target >= rooms.length) return;
+      const temp = rooms[index];
+      rooms[index] = rooms[target];
+      rooms[target] = temp;
+      saveOrder(rooms);
+      renderRoomList();
+    }
     async function initApp() {
       authScreen.style.display = "none";
       appScreen.style.display = "flex";
@@ -558,7 +758,8 @@
 
     async function loadRooms() {
       try {
-        rooms = await api("/api/rooms");
+        const fetched = await api("/api/rooms");
+        rooms = applyRoomOrder(fetched);
         renderRoomList();
         if (!currentRoom && rooms.length > 0) {
           selectRoom(rooms[0]);
@@ -571,10 +772,23 @@
     function renderRoomList() {
       const list = document.getElementById("room-list");
       list.innerHTML = "";
-      rooms.forEach(room => {
+      rooms.forEach((room, idx) => {
         const div = document.createElement("div");
         div.className = `room-item ${currentRoom?.id === room.id ? "active" : ""}`;
-        div.innerHTML = `<span class="room-name">${escapeHtml(room.name)}</span> <span class="room-code">#${escapeHtml(room.invite_code)}</span>`;
+        div.innerHTML = `
+          <div class="room-info">
+            <span class="room-name">${escapeHtml(room.name)}</span>
+            <span class="room-code">#${escapeHtml(room.invite_code)}</span>
+          </div>
+          <div class="reorder-btns">
+            <button class="reorder-btn" title="Move up">↑</button>
+            <button class="reorder-btn" title="Move down">↓</button>
+          </div>
+        `;
+        const [upBtn, downBtn] = div.querySelectorAll(".reorder-btn");
+        upBtn.onclick = (e) => moveRoom(idx, -1, e);
+        downBtn.onclick = (e) => moveRoom(idx, 1, e);
+
         div.addEventListener("click", () => {
           selectRoom(room);
           appScreen.classList.add("mobile-chat-open");
@@ -590,6 +804,12 @@
       messagesBox.innerHTML = "";
       document.getElementById("active-room-name").textContent = room.name;
       document.getElementById("active-room-code").textContent = room.invite_code;
+
+      const isGeneral = Number(room.id) === 1;
+      const isCreator = Number(room.created_by) === userId;
+      document.getElementById("leave-room-btn").style.display = (!isGeneral && !isCreator) ? "inline-block" : "none";
+      document.getElementById("delete-room-btn").style.display = (!isGeneral && isCreator) ? "inline-block" : "none";
+
       renderRoomList();
       pollMessages();
     }
@@ -599,34 +819,92 @@
     });
 
     document.getElementById("new-room-btn").addEventListener("click", async () => {
-      const name = prompt("Enter a group chat name:");
-      if (!name?.trim()) return;
-      const room = await api("/api/rooms", { method: "POST", body: JSON.stringify({ name: name.trim() }) });
-      rooms.push(room);
-      selectRoom(room);
-      appScreen.classList.add("mobile-chat-open");
+      const name = await openModal({
+        title: "New Group Chat",
+        placeholder: "e.g. Weekend Plans",
+        confirmText: "Create"
+      });
+      if (!name) return;
+      try {
+        const room = await api("/api/rooms", { method: "POST", body: JSON.stringify({ name }) });
+        rooms.push(room);
+        saveOrder(rooms);
+        selectRoom(room);
+        appScreen.classList.add("mobile-chat-open");
+        showToast(`Created "${room.name}"`);
+      } catch (err) {
+        showToast(err.message);
+      }
     });
 
     document.getElementById("join-room-btn").addEventListener("click", async () => {
-      const code = prompt("Enter the 6-character invite code:");
-      if (!code?.trim()) return;
+      const code = await openModal({
+        title: "Join Group",
+        desc: "Enter the 6-character invite code shared by a friend.",
+        placeholder: "Invite code",
+        confirmText: "Join"
+      });
+      if (!code) return;
       try {
-        const room = await api("/api/rooms/join", { method: "POST", body: JSON.stringify({ invite_code: code.trim() }) });
-        if (!rooms.find(r => r.id === room.id)) rooms.push(room);
+        const room = await api("/api/rooms/join", { method: "POST", body: JSON.stringify({ invite_code: code }) });
+        if (!rooms.find(r => r.id === room.id)) {
+          rooms.push(room);
+          saveOrder(rooms);
+        }
         selectRoom(room);
         appScreen.classList.add("mobile-chat-open");
+        showToast(`Joined "${room.name}"`);
       } catch (err) {
-        alert(err.message);
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById("leave-room-btn").addEventListener("click", async () => {
+      if (!currentRoom) return;
+      const confirmed = await openModal({
+        title: `Leave "${currentRoom.name}"?`,
+        desc: "You will need the invite code to rejoin later.",
+        confirmText: "Leave Group",
+        isDanger: true,
+        showInput: false
+      });
+      if (!confirmed) return;
+      try {
+        await api("/api/rooms/leave", { method: "POST", body: JSON.stringify({ room_id: currentRoom.id }) });
+        rooms = rooms.filter(r => r.id !== currentRoom.id);
+        saveOrder(rooms);
+        showToast("Left group");
+        if (rooms.length > 0) selectRoom(rooms[0]);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById("delete-room-btn").addEventListener("click", async () => {
+      if (!currentRoom) return;
+      const confirmed = await openModal({
+        title: `Delete "${currentRoom.name}"?`,
+        desc: "This permanently deletes the group and all messages for everyone.",
+        confirmText: "Delete Forever",
+        isDanger: true,
+        showInput: false
+      });
+      if (!confirmed) return;
+      try {
+        await api("/api/rooms/delete", { method: "POST", body: JSON.stringify({ room_id: currentRoom.id }) });
+        rooms = rooms.filter(r => r.id !== currentRoom.id);
+        saveOrder(rooms);
+        showToast("Group deleted");
+        if (rooms.length > 0) selectRoom(rooms[0]);
+      } catch (err) {
+        showToast(err.message);
       }
     });
 
     document.getElementById("copy-invite-btn").addEventListener("click", () => {
       if (!currentRoom) return;
       navigator.clipboard.writeText(currentRoom.invite_code);
-      const pill = document.getElementById("copy-invite-btn");
-      const orig = pill.innerHTML;
-      pill.textContent = "Copied!";
-      setTimeout(() => (pill.innerHTML = orig), 1500);
+      showToast(`Copied invite code: ${currentRoom.invite_code}`);
     });
 
     async function pollMessages() {
@@ -694,7 +972,7 @@
         await pollMessages();
         messagesBox.scrollTop = messagesBox.scrollHeight;
       } catch (err) {
-        alert("Failed to send: " + err.message);
+        showToast("Failed to send: " + err.message);
       }
     });
 
