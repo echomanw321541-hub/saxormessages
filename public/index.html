@@ -153,7 +153,6 @@
     .auth-toggle { text-align: center; font-size: 13px; color: var(--text-muted); }
     .auth-toggle span { color: var(--bubble-out); cursor: pointer; font-weight: 600; }
     .error-msg { color: #ff3b30; font-size: 13px; text-align: center; min-height: 18px; }
-
     #app-screen {
       display: none;
       height: 100dvh;
@@ -289,7 +288,6 @@
       cursor: pointer;
       font-size: 13px;
     }
-
     .chat-main {
       flex: 1;
       display: flex;
@@ -491,8 +489,9 @@
       </div>
       <div class="error-msg" id="auth-error"></div>
       <button type="submit" class="btn-primary" id="auth-submit">Log In</button>
-      <div class="auth-toggle" id="auth-toggle-text">
-        Don't have an account? <span id="auth-switch">Sign Up</span>
+      <div class="auth-toggle">
+        <span id="auth-prompt-label" style="color:var(--text-muted); font-weight:400; cursor:default;">No account yet?</span>
+        <span id="auth-switch">Sign Up</span>
       </div>
     </form>
   </div>
@@ -540,7 +539,6 @@
     </main>
   </div>
 
-  <!-- GENERIC MODAL -->
   <div class="modal-backdrop" id="modal-backdrop">
     <form class="modal-box" id="modal-form">
       <h3 id="modal-title">Title</h3>
@@ -553,7 +551,6 @@
     </form>
   </div>
 
-  <!-- ACCOUNT MANAGEMENT MODAL -->
   <div class="modal-backdrop" id="account-backdrop">
     <form class="modal-box" id="account-form">
       <h3>Account Settings</h3>
@@ -573,7 +570,6 @@
   </div>
 
   <div id="toast"></div>
-
   <script>
     const savedTheme = localStorage.getItem("theme");
     if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
@@ -586,7 +582,6 @@
       });
     });
 
-    // Show/Hide Password Buttons
     document.querySelectorAll(".pw-eye").forEach(btn => {
       btn.addEventListener("click", () => {
         const input = document.getElementById(btn.dataset.target);
@@ -661,22 +656,19 @@
       const res = await fetch(path, { ...options, headers });
       const text = await res.text();
       let data = {};
-      try { data = JSON.parse(text); } catch { data = { error: "Server returned invalid response" }; }
+      try { data = JSON.parse(text); } catch { data = { error: "Server error" }; }
       if (!res.ok) throw new Error(data.error || "Request failed");
       return data;
     }
 
-    function toggleAuthMode() {
+    document.getElementById("auth-switch").addEventListener("click", () => {
       isSignup = !isSignup;
       document.getElementById("auth-title").textContent = isSignup ? "Create Account" : "Messages";
       document.getElementById("auth-submit").textContent = isSignup ? "Sign Up" : "Log In";
-      document.getElementById("auth-toggle-text").innerHTML = isSignup
-        ? 'Already have an account? <span id="auth-switch">Log In</span>'
-        : 'Don't have an account? <span id="auth-switch">Sign Up</span>';
+      document.getElementById("auth-prompt-label").textContent = isSignup ? "Already have an account?" : "No account yet?";
+      document.getElementById("auth-switch").textContent = isSignup ? "Log In" : "Sign Up";
       document.getElementById("auth-error").textContent = "";
-      document.getElementById("auth-switch").addEventListener("click", toggleAuthMode);
-    }
-    document.getElementById("auth-switch").addEventListener("click", toggleAuthMode);
+    });
 
     document.getElementById("auth-form").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -714,7 +706,6 @@
     }
     document.getElementById("logout-btn").addEventListener("click", doLogout);
 
-    // Account Management Modal
     document.getElementById("open-account-btn").addEventListener("click", () => {
       document.getElementById("acc-username").value = username;
       document.getElementById("acc-password").value = "";
@@ -763,7 +754,6 @@
         showToast(err.message);
       }
     });
-
     function getSavedOrder() {
       try { return JSON.parse(localStorage.getItem("roomOrder_" + username) || "[]"); }
       catch { return []; }
